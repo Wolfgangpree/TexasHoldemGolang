@@ -1,0 +1,798 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>TexasHoldem: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">TexasHoldem/card.go (60.0%)</option>
+				
+				<option value="file1">TexasHoldem/example.go (0.0%)</option>
+				
+				<option value="file2">TexasHoldem/hand.go (94.4%)</option>
+				
+				<option value="file3">TexasHoldem/handval.go (0.0%)</option>
+				
+				<option value="file4">TexasHoldem/rank.go (48.4%)</option>
+				
+				<option value="file5">TexasHoldem/suit.go (41.7%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import "fmt"
+
+// Card represents a playing card with a suit and rank
+type Card struct {
+        Suit Suit
+        Rank Rank
+}
+
+// NewCard creates a Card from a two-character string (e.g., "D2", "HA", "ST", "CK")
+func NewCard(s string) (*Card, error) <span class="cov8" title="1">{
+        if len(s) != 2 </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("card string must be exactly 2 characters: %s", s)
+        }</span>
+
+        <span class="cov8" title="1">suit, err := ParseSuit(string(s[0]))
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">rank, err := ParseRank(string(s[1]))
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return &amp;Card{Suit: suit, Rank: rank}, nil</span>
+}
+
+func (c *Card) String() string <span class="cov0" title="0">{
+        return fmt.Sprintf("%s%s", c.Suit.String(), c.Rank.String())
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package main
+
+import "fmt"
+
+func main() <span class="cov0" title="0">{
+        // Example 1: Create cards from strings
+        card1, _ := NewCard("D2")
+        card2, _ := NewCard("HA")
+        card3, _ := NewCard("ST")
+        card4, _ := NewCard("CK")
+        fmt.Printf("Card 1: %s (Diamond Two)\n", card1)
+        fmt.Printf("Card 2: %s (Heart Ace)\n", card2)
+        fmt.Printf("Card 3: %s (Spade Ten)\n", card3)
+        fmt.Printf("Card 4: %s (Club King)\n", card4)
+        fmt.Println()
+
+        // Example 2: Create a hand from a string
+        hand1, _ := NewHand("D3 H3 C3 SA SJ")
+        fmt.Printf("Hand 1: %s\n", hand1)
+        fmt.Printf("Hand Value: %s\n", hand1.Value())
+        fmt.Println()
+
+        // Example 3: Create different hands and compare them
+        hand2, _ := NewHand("DA DK DQ DJ DT") // Royal Flush
+        hand3, _ := NewHand("H2 H3 H4 H5 H6") // Straight Flush
+        hand4, _ := NewHand("CA CK CQ CJ CT") // Royal Flush (different suit)
+        hand5, _ := NewHand("S9 ST SJ SQ SK") // Straight Flush (Spades, 9-high)
+
+        fmt.Printf("Hand 2 (Royal Flush Diamonds): %s = %s\n", hand2, hand2.Value())
+        fmt.Printf("Hand 3 (Straight Flush Hearts): %s = %s\n", hand3, hand3.Value())
+        fmt.Printf("Hand 4 (Royal Flush Clubs): %s = %s\n", hand4, hand4.Value())
+        fmt.Printf("Hand 5 (Royal Flush Spades): %s = %s\n", hand5, hand5.Value())
+        fmt.Println()
+
+        // Compare hands
+        fmt.Printf("Hand 2 vs Hand 3: %d (1=hand2 wins, -1=hand3 wins, 0=tie)\n", hand2.Compare(hand3))
+        fmt.Printf("Hand 2 vs Hand 4: %d (Royal Flushes tie)\n", hand2.Compare(hand4))
+        fmt.Println()
+
+        // Example 4: Find best hand from 7 cards (Texas Hold'em scenario)
+        communityCards := []*Card{
+                mustNewCard("D3"),
+                mustNewCard("H3"),
+                mustNewCard("C3"),
+                mustNewCard("SA"),
+                mustNewCard("SJ"),
+        }
+        playerCards := []*Card{
+                mustNewCard("D2"),
+                mustNewCard("H2"),
+        }
+
+        bestHand, _ := BestHand(communityCards, playerCards)
+        fmt.Printf("Community Cards: D3 H3 C3 SA SJ\n")
+        fmt.Printf("Player Cards: D2 H2\n")
+        fmt.Printf("Best Hand: %s = %s\n", bestHand, bestHand.Value())
+        fmt.Println()
+
+        // Example 5: More hand examples
+        examples := []struct {
+                name string
+                hand string
+        }{
+                {"Pair", "D2 H2 C3 S4 S5"},
+                {"Two Pair", "D2 H2 C3 S3 S4"},
+                {"Three of a Kind", "D2 H2 C2 S3 S4"},
+                {"Straight", "D2 H3 C4 S5 S6"},
+                {"Flush", "D2 D3 D4 D5 D7"},
+                {"Full House", "D2 H2 C2 S3 H3"},
+                {"Four of a Kind", "D2 H2 C2 S2 S3"},
+                {"Straight Flush", "D2 D3 D4 D5 D6"},
+                {"Royal Flush", "DA DK DQ DJ DT"},
+        }
+
+        fmt.Println("Hand Examples:")
+        for _, ex := range examples </span><span class="cov0" title="0">{
+                hand, _ := NewHand(ex.hand)
+                fmt.Printf("  %s: %s = %s\n", ex.name, hand, hand.Value())
+        }</span>
+}
+
+func mustNewCard(s string) *Card <span class="cov0" title="0">{
+        card, err := NewCard(s)
+        if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+        <span class="cov0" title="0">return card</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package main
+
+import (
+        "fmt"
+        "sort"
+        "strings"
+)
+
+// Hand represents a poker hand consisting of 5 cards
+type Hand struct {
+        Cards [5]*Card
+}
+
+// NewHand creates a Hand from a string of 5 card descriptions (e.g., "D3 H3 C3 SA SJ")
+func NewHand(s string) (*Hand, error) <span class="cov8" title="1">{
+        parts := strings.Fields(s)
+        if len(parts) != 5 </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("hand must contain exactly 5 cards, got %d", len(parts))
+        }</span>
+
+        <span class="cov8" title="1">hand := &amp;Hand{}
+        for i, part := range parts </span><span class="cov8" title="1">{
+                card, err := NewCard(part)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("invalid card at position %d: %v", i, err)
+                }</span>
+                <span class="cov8" title="1">hand.Cards[i] = card</span>
+        }
+
+        <span class="cov8" title="1">return hand, nil</span>
+}
+
+func (h *Hand) String() string <span class="cov0" title="0">{
+        var parts []string
+        for _, card := range h.Cards </span><span class="cov0" title="0">{
+                parts = append(parts, card.String())
+        }</span>
+        <span class="cov0" title="0">return strings.Join(parts, " ")</span>
+}
+
+// Value calculates and returns the value of the hand
+func (h *Hand) Value() HandVal <span class="cov8" title="1">{
+        // Sort cards by rank for easier evaluation
+        sortedCards := make([]*Card, 5)
+        copy(sortedCards, h.Cards[:])
+        sort.Slice(sortedCards, func(i, j int) bool </span><span class="cov8" title="1">{
+                return sortedCards[i].Rank.Value() &lt; sortedCards[j].Rank.Value()
+        }</span>)
+
+        // Check for flush
+        <span class="cov8" title="1">isFlush := h.isFlush()
+
+        // Check for straight
+        isStraight, highCard := h.isStraight()
+
+        // Check for royal flush
+        if isFlush &amp;&amp; isStraight &amp;&amp; highCard == Ace </span><span class="cov8" title="1">{
+                return RoyalFlush
+        }</span>
+
+        // Check for straight flush
+        <span class="cov8" title="1">if isFlush &amp;&amp; isStraight </span><span class="cov8" title="1">{
+                return StraightFlush
+        }</span>
+
+        // Count ranks
+        <span class="cov8" title="1">rankCounts := make(map[Rank]int)
+        for _, card := range sortedCards </span><span class="cov8" title="1">{
+                rankCounts[card.Rank]++
+        }</span>
+
+        // Count pairs, three of a kind, four of a kind
+        <span class="cov8" title="1">var pairs []Rank
+        var threeKind Rank
+        var fourKind Rank
+
+        for rank, count := range rankCounts </span><span class="cov8" title="1">{
+                switch count </span>{
+                case 2:<span class="cov8" title="1">
+                        pairs = append(pairs, rank)</span>
+                case 3:<span class="cov8" title="1">
+                        threeKind = rank</span>
+                case 4:<span class="cov8" title="1">
+                        fourKind = rank</span>
+                }
+        }
+
+        // Sort pairs by rank (descending)
+        <span class="cov8" title="1">sort.Slice(pairs, func(i, j int) bool </span><span class="cov8" title="1">{
+                return pairs[i].Value() &gt; pairs[j].Value()
+        }</span>)
+
+        // Determine hand value
+        <span class="cov8" title="1">if fourKind != 0 </span><span class="cov8" title="1">{
+                return FourOfAKind
+        }</span>
+
+        <span class="cov8" title="1">if threeKind != 0 &amp;&amp; len(pairs) &gt; 0 </span><span class="cov8" title="1">{
+                return FullHouse
+        }</span>
+
+        <span class="cov8" title="1">if isFlush </span><span class="cov8" title="1">{
+                return Flush
+        }</span>
+
+        <span class="cov8" title="1">if isStraight </span><span class="cov8" title="1">{
+                return Straight
+        }</span>
+
+        <span class="cov8" title="1">if threeKind != 0 </span><span class="cov8" title="1">{
+                return ThreeOfAKind
+        }</span>
+
+        <span class="cov8" title="1">if len(pairs) &gt;= 2 </span><span class="cov8" title="1">{
+                return TwoPair
+        }</span>
+
+        <span class="cov8" title="1">if len(pairs) == 1 </span><span class="cov8" title="1">{
+                return Pair
+        }</span>
+
+        <span class="cov8" title="1">return HighCard</span>
+}
+
+// isFlush checks if all cards have the same suit
+func (h *Hand) isFlush() bool <span class="cov8" title="1">{
+        suit := h.Cards[0].Suit
+        for i := 1; i &lt; 5; i++ </span><span class="cov8" title="1">{
+                if h.Cards[i].Suit != suit </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return true</span>
+}
+
+// isStraight checks if the cards form a straight and returns the high card
+func (h *Hand) isStraight() (bool, Rank) <span class="cov8" title="1">{
+        ranks := make([]int, 5)
+        for i, card := range h.Cards </span><span class="cov8" title="1">{
+                ranks[i] = card.Rank.Value()
+        }</span>
+        <span class="cov8" title="1">sort.Ints(ranks)
+
+        // Check for regular straight
+        isStraight := true
+        for i := 1; i &lt; 5; i++ </span><span class="cov8" title="1">{
+                if ranks[i] != ranks[i-1]+1 </span><span class="cov8" title="1">{
+                        isStraight = false
+                        break</span>
+                }
+        }
+
+        <span class="cov8" title="1">if isStraight </span><span class="cov8" title="1">{
+                return true, Rank(ranks[4])
+        }</span>
+
+        // Check for A-2-3-4-5 straight (wheel)
+        <span class="cov8" title="1">if ranks[0] == 2 &amp;&amp; ranks[1] == 3 &amp;&amp; ranks[2] == 4 &amp;&amp; ranks[3] == 5 &amp;&amp; ranks[4] == int(Ace) </span><span class="cov8" title="1">{
+                return true, Five
+        }</span>
+
+        <span class="cov8" title="1">return false, 0</span>
+}
+
+// BestHand finds the best 5-card hand from 7 cards (5 community + 2 player cards)
+func BestHand(communityCards []*Card, playerCards []*Card) (*Hand, error) <span class="cov8" title="1">{
+        if len(communityCards) != 5 </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("must provide exactly 5 community cards, got %d", len(communityCards))
+        }</span>
+        <span class="cov8" title="1">if len(playerCards) != 2 </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("must provide exactly 2 player cards, got %d", len(playerCards))
+        }</span>
+
+        <span class="cov8" title="1">allCards := append(communityCards, playerCards...)
+
+        // Generate all combinations of 5 cards from 7
+        bestHand := (*Hand)(nil)
+        bestValue := HighCard
+        var bestTieBreakers []int
+
+        // Try all combinations of 5 cards from 7
+        for i := 0; i &lt; 7; i++ </span><span class="cov8" title="1">{
+                for j := i + 1; j &lt; 7; j++ </span><span class="cov8" title="1">{
+                        // Select 5 cards excluding i and j
+                        selected := make([]*Card, 0, 5)
+                        for k := 0; k &lt; 7; k++ </span><span class="cov8" title="1">{
+                                if k != i &amp;&amp; k != j </span><span class="cov8" title="1">{
+                                        selected = append(selected, allCards[k])
+                                }</span>
+                        }
+
+                        <span class="cov8" title="1">hand := &amp;Hand{}
+                        copy(hand.Cards[:], selected)
+
+                        value := hand.Value()
+                        tieBreakers := hand.getTieBreakers()
+
+                        // Compare with current best
+                        if bestHand == nil || compareHandValues(value, tieBreakers, bestValue, bestTieBreakers) &gt; 0 </span><span class="cov8" title="1">{
+                                bestHand = hand
+                                bestValue = value
+                                bestTieBreakers = tieBreakers
+                        }</span>
+                }
+        }
+
+        <span class="cov8" title="1">return bestHand, nil</span>
+}
+
+// getTieBreakers returns tie-breaking values for comparing hands of the same type
+func (h *Hand) getTieBreakers() []int <span class="cov8" title="1">{
+        sortedCards := make([]*Card, 5)
+        copy(sortedCards, h.Cards[:])
+        sort.Slice(sortedCards, func(i, j int) bool </span><span class="cov8" title="1">{
+                return sortedCards[i].Rank.Value() &lt; sortedCards[j].Rank.Value()
+        }</span>)
+
+        <span class="cov8" title="1">rankCounts := make(map[Rank]int)
+        for _, card := range sortedCards </span><span class="cov8" title="1">{
+                rankCounts[card.Rank]++
+        }</span>
+
+        <span class="cov8" title="1">value := h.Value()
+
+        switch value </span>{
+        case RoyalFlush:<span class="cov8" title="1">
+                // All royal flushes are equal
+                return []int{int(Ace)}</span>
+
+        case StraightFlush, Straight:<span class="cov8" title="1">
+                _, highCard := h.isStraight()
+                // Handle A-2-3-4-5 straight (wheel)
+                if highCard == Five &amp;&amp; rankCounts[Ace] &gt; 0 </span><span class="cov8" title="1">{
+                        return []int{int(Five)}
+                }</span>
+                <span class="cov8" title="1">return []int{int(highCard)}</span>
+
+        case FourOfAKind:<span class="cov8" title="1">
+                // Four of a kind rank, then kicker
+                var fourKind Rank
+                var kicker Rank
+                for rank, count := range rankCounts </span><span class="cov8" title="1">{
+                        if count == 4 </span><span class="cov8" title="1">{
+                                fourKind = rank
+                        }</span> else<span class="cov8" title="1"> {
+                                kicker = rank
+                        }</span>
+                }
+                <span class="cov8" title="1">return []int{int(fourKind), int(kicker)}</span>
+
+        case FullHouse:<span class="cov8" title="1">
+                // Three of a kind rank, then pair rank
+                var threeKind Rank
+                var pair Rank
+                for rank, count := range rankCounts </span><span class="cov8" title="1">{
+                        if count == 3 </span><span class="cov8" title="1">{
+                                threeKind = rank
+                        }</span> else<span class="cov8" title="1"> if count == 2 </span><span class="cov8" title="1">{
+                                pair = rank
+                        }</span>
+                }
+                <span class="cov8" title="1">return []int{int(threeKind), int(pair)}</span>
+
+        case Flush, HighCard:<span class="cov8" title="1">
+                // All ranks in descending order
+                ranks := make([]int, 5)
+                for i, card := range sortedCards </span><span class="cov8" title="1">{
+                        ranks[i] = card.Rank.Value()
+                }</span>
+                // Reverse to descending order
+                <span class="cov8" title="1">for i := 0; i &lt; 5/2; i++ </span><span class="cov8" title="1">{
+                        ranks[i], ranks[4-i] = ranks[4-i], ranks[i]
+                }</span>
+                <span class="cov8" title="1">return ranks</span>
+
+        case ThreeOfAKind:<span class="cov8" title="1">
+                // Three of a kind rank, then two kickers in descending order
+                var threeKind Rank
+                var kickers []int
+                for rank, count := range rankCounts </span><span class="cov8" title="1">{
+                        if count == 3 </span><span class="cov8" title="1">{
+                                threeKind = rank
+                        }</span> else<span class="cov8" title="1"> {
+                                kickers = append(kickers, int(rank))
+                        }</span>
+                }
+                <span class="cov8" title="1">sort.Sort(sort.Reverse(sort.IntSlice(kickers)))
+                return append([]int{int(threeKind)}, kickers...)</span>
+
+        case TwoPair:<span class="cov8" title="1">
+                // Higher pair, lower pair, then kicker
+                var pairs []int
+                var kicker int
+                for rank, count := range rankCounts </span><span class="cov8" title="1">{
+                        if count == 2 </span><span class="cov8" title="1">{
+                                pairs = append(pairs, int(rank))
+                        }</span> else<span class="cov8" title="1"> {
+                                kicker = int(rank)
+                        }</span>
+                }
+                <span class="cov8" title="1">sort.Sort(sort.Reverse(sort.IntSlice(pairs)))
+                return append(pairs, kicker)</span>
+
+        case Pair:<span class="cov8" title="1">
+                // Pair rank, then three kickers in descending order
+                var pair Rank
+                var kickers []int
+                for rank, count := range rankCounts </span><span class="cov8" title="1">{
+                        if count == 2 </span><span class="cov8" title="1">{
+                                pair = rank
+                        }</span> else<span class="cov8" title="1"> {
+                                kickers = append(kickers, int(rank))
+                        }</span>
+                }
+                <span class="cov8" title="1">sort.Sort(sort.Reverse(sort.IntSlice(kickers)))
+                return append([]int{int(pair)}, kickers...)</span>
+        }
+
+        <span class="cov0" title="0">return []int{}</span>
+}
+
+// compareHandValues compares two hands and returns:
+// 1 if hand1 &gt; hand2, -1 if hand1 &lt; hand2, 0 if equal
+func compareHandValues(val1 HandVal, tieBreakers1 []int, val2 HandVal, tieBreakers2 []int) int <span class="cov8" title="1">{
+        if val1 &gt; val2 </span><span class="cov8" title="1">{
+                return 1
+        }</span>
+        <span class="cov8" title="1">if val1 &lt; val2 </span><span class="cov8" title="1">{
+                return -1
+        }</span>
+
+        // Same hand value, compare tie breakers
+        <span class="cov8" title="1">maxLen := len(tieBreakers1)
+        if len(tieBreakers2) &gt; maxLen </span><span class="cov0" title="0">{
+                maxLen = len(tieBreakers2)
+        }</span>
+
+        <span class="cov8" title="1">for i := 0; i &lt; maxLen; i++ </span><span class="cov8" title="1">{
+                var v1, v2 int
+                if i &lt; len(tieBreakers1) </span><span class="cov8" title="1">{
+                        v1 = tieBreakers1[i]
+                }</span>
+                <span class="cov8" title="1">if i &lt; len(tieBreakers2) </span><span class="cov8" title="1">{
+                        v2 = tieBreakers2[i]
+                }</span>
+
+                <span class="cov8" title="1">if v1 &gt; v2 </span><span class="cov8" title="1">{
+                        return 1
+                }</span>
+                <span class="cov8" title="1">if v1 &lt; v2 </span><span class="cov8" title="1">{
+                        return -1
+                }</span>
+        }
+
+        <span class="cov8" title="1">return 0</span>
+}
+
+// Compare compares this hand with another hand
+// Returns: 1 if this hand wins, -1 if other hand wins, 0 if tie
+func (h *Hand) Compare(other *Hand) int <span class="cov8" title="1">{
+        val1 := h.Value()
+        val2 := other.Value()
+        tieBreakers1 := h.getTieBreakers()
+        tieBreakers2 := other.getTieBreakers()
+
+        return compareHandValues(val1, tieBreakers1, val2, tieBreakers2)
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package main
+
+// HandVal represents the value/ranking of a poker hand
+type HandVal int
+
+const (
+        HighCard HandVal = iota
+        Pair
+        TwoPair
+        ThreeOfAKind
+        Straight
+        Flush
+        FullHouse
+        FourOfAKind
+        StraightFlush
+        RoyalFlush
+)
+
+func (hv HandVal) String() string <span class="cov0" title="0">{
+        switch hv </span>{
+        case HighCard:<span class="cov0" title="0">
+                return "HIGH_CARD"</span>
+        case Pair:<span class="cov0" title="0">
+                return "PAIR"</span>
+        case TwoPair:<span class="cov0" title="0">
+                return "TWO_PAIR"</span>
+        case ThreeOfAKind:<span class="cov0" title="0">
+                return "THREE_OF_A_KIND"</span>
+        case Straight:<span class="cov0" title="0">
+                return "STRAIGHT"</span>
+        case Flush:<span class="cov0" title="0">
+                return "FLUSH"</span>
+        case FullHouse:<span class="cov0" title="0">
+                return "FULL_HOUSE"</span>
+        case FourOfAKind:<span class="cov0" title="0">
+                return "FOUR_OF_A_KIND"</span>
+        case StraightFlush:<span class="cov0" title="0">
+                return "STRAIGHT_FLUSH"</span>
+        case RoyalFlush:<span class="cov0" title="0">
+                return "ROYAL_FLUSH"</span>
+        default:<span class="cov0" title="0">
+                return "UNKNOWN"</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package main
+
+import (
+        "fmt"
+        "strings"
+)
+
+// Rank represents the rank of a playing card
+type Rank int
+
+const (
+        Two Rank = iota + 2
+        Three
+        Four
+        Five
+        Six
+        Seven
+        Eight
+        Nine
+        Ten
+        Jack
+        Queen
+        King
+        Ace
+)
+
+func (r Rank) String() string <span class="cov0" title="0">{
+        switch r </span>{
+        case Two:<span class="cov0" title="0">
+                return "2"</span>
+        case Three:<span class="cov0" title="0">
+                return "3"</span>
+        case Four:<span class="cov0" title="0">
+                return "4"</span>
+        case Five:<span class="cov0" title="0">
+                return "5"</span>
+        case Six:<span class="cov0" title="0">
+                return "6"</span>
+        case Seven:<span class="cov0" title="0">
+                return "7"</span>
+        case Eight:<span class="cov0" title="0">
+                return "8"</span>
+        case Nine:<span class="cov0" title="0">
+                return "9"</span>
+        case Ten:<span class="cov0" title="0">
+                return "T"</span>
+        case Jack:<span class="cov0" title="0">
+                return "J"</span>
+        case Queen:<span class="cov0" title="0">
+                return "Q"</span>
+        case King:<span class="cov0" title="0">
+                return "K"</span>
+        case Ace:<span class="cov0" title="0">
+                return "A"</span>
+        default:<span class="cov0" title="0">
+                return "?"</span>
+        }
+}
+
+// Value returns the numeric value of the rank (Ace is high)
+func (r Rank) Value() int <span class="cov8" title="1">{
+        return int(r)
+}</span>
+
+// ParseRank parses a rank from a single character string
+func ParseRank(s string) (Rank, error) <span class="cov8" title="1">{
+        switch strings.ToUpper(s) </span>{
+        case "2":<span class="cov8" title="1">
+                return Two, nil</span>
+        case "3":<span class="cov8" title="1">
+                return Three, nil</span>
+        case "4":<span class="cov8" title="1">
+                return Four, nil</span>
+        case "5":<span class="cov8" title="1">
+                return Five, nil</span>
+        case "6":<span class="cov8" title="1">
+                return Six, nil</span>
+        case "7":<span class="cov8" title="1">
+                return Seven, nil</span>
+        case "8":<span class="cov8" title="1">
+                return Eight, nil</span>
+        case "9":<span class="cov8" title="1">
+                return Nine, nil</span>
+        case "T":<span class="cov8" title="1">
+                return Ten, nil</span>
+        case "J":<span class="cov8" title="1">
+                return Jack, nil</span>
+        case "Q":<span class="cov8" title="1">
+                return Queen, nil</span>
+        case "K":<span class="cov8" title="1">
+                return King, nil</span>
+        case "A":<span class="cov8" title="1">
+                return Ace, nil</span>
+        default:<span class="cov0" title="0">
+                return 0, fmt.Errorf("invalid rank: %s", s)</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package main
+
+import (
+        "fmt"
+        "strings"
+)
+
+// Suit represents the suit of a playing card
+type Suit int
+
+const (
+        Diamond Suit = iota
+        Heart
+        Spade
+        Club
+)
+
+func (s Suit) String() string <span class="cov0" title="0">{
+        switch s </span>{
+        case Diamond:<span class="cov0" title="0">
+                return "D"</span>
+        case Heart:<span class="cov0" title="0">
+                return "H"</span>
+        case Spade:<span class="cov0" title="0">
+                return "S"</span>
+        case Club:<span class="cov0" title="0">
+                return "C"</span>
+        default:<span class="cov0" title="0">
+                return "?"</span>
+        }
+}
+
+// ParseSuit parses a suit from a single character string
+func ParseSuit(s string) (Suit, error) <span class="cov8" title="1">{
+        switch strings.ToUpper(s) </span>{
+        case "D":<span class="cov8" title="1">
+                return Diamond, nil</span>
+        case "H":<span class="cov8" title="1">
+                return Heart, nil</span>
+        case "S":<span class="cov8" title="1">
+                return Spade, nil</span>
+        case "C":<span class="cov8" title="1">
+                return Club, nil</span>
+        default:<span class="cov0" title="0">
+                return 0, fmt.Errorf("invalid suit: %s", s)</span>
+        }
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
